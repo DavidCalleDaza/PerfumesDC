@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perfumes CD — Haute Fragrance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --noir: #0a0806;
+      --charcoal: #1a1714;
+      --gold: #c9a84c;
+      --gold-light: #e2c97e;
+      --gold-pale: #f5e9c8;
+      --cream: #f7f3eb;
+      --warm-white: #fdfaf5;
+      --muted: #8a7d6e;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Jost', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--noir);
+      color: var(--cream);
+      font-family: var(--sans);
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom cursor ── */
+    #cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+      mix-blend-mode: screen;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(201,168,76,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: left 0.12s ease-out, top 0.12s ease-out, width 0.3s, height 0.3s;
+    }
+    body:has(a:hover) #cursor,
+    body:has(button:hover) #cursor { width: 20px; height: 20px; background: var(--gold-light); }
+
+    /* ── Grain overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.35;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--noir); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+    /* ── Navbar ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 500;
+      padding: 1.8rem 4rem;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.4s, backdrop-filter 0.4s, padding 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(10,8,6,0.85);
+      backdrop-filter: blur(18px);
+      padding: 1.2rem 4rem;
+      border-bottom: 1px solid rgba(201,168,76,0.12);
+    }
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      text-decoration: none;
+    }
+    .nav-logo span { font-style: italic; color: var(--gold-light); }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 300;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--cream);
+      text-decoration: none;
+      opacity: 0.75;
+      transition: opacity 0.3s, color 0.3s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--gold); }
+    .nav-cta {
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.6rem 1.6rem;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      background: transparent;
+      cursor: none;
+      transition: background 0.3s, color 0.3s;
+      font-family: var(--sans); font-weight: 300;
+      text-decoration: none;
+    }
+    .nav-cta:hover { background: var(--gold); color: var(--noir); }
+
+    /* Hamburger */
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; background: none; border: none; }
+    .hamburger span { width: 24px; height: 1px; background: var(--gold); display: block; transition: 0.3s; }
+
+    /* Mobile menu */
+    .mobile-menu {
+      display: none;
+      position: fixed; inset: 0;
+      background: var(--noir);
+      z-index: 490;
+      flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 2.5rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: var(--serif);
+      font-size: 2.2rem;
+      font-weight: 300;
+      color: var(--cream);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.5s forwards;
+    }
+    .mobile-menu a:nth-child(2) { animation-delay: 0.05s; }
+    .mobile-menu a:nth-child(3) { animation-delay: 0.1s; }
+    .mobile-menu a:nth-child(4) { animation-delay: 0.15s; }
+    .mobile-menu a:nth-child(5) { animation-delay: 0.2s; }
+    .mobile-menu a:hover { color: var(--gold); }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 60% 50%, rgba(201,168,76,0.06) 0%, transparent 65%),
+                  radial-gradient(ellipse at 20% 80%, rgba(201,168,76,0.04) 0%, transparent 50%);
+    }
+    .hero-left {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 10rem 3rem 6rem 4rem;
+      position: relative; z-index: 2;
+    }
+    .hero-eyebrow {
+      font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 2rem;
+      display: flex; align-items: center; gap: 1rem;
+      opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+    }
+    .hero-eyebrow::before {
+      content: ''; width: 40px; height: 1px; background: var(--gold);
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(3.5rem, 6vw, 5.5rem);
+      font-weight: 300; line-height: 1.05;
+      letter-spacing: 0.02em;
+      color: var(--warm-white);
+      margin-bottom: 2rem;
+      opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+    }
+    .hero-title em { font-style: italic; color: var(--gold-light); }
+    .hero-sub {
+      font-size: 0.82rem; line-height: 1.8; letter-spacing: 0.05em;
+      color: var(--muted); max-width: 380px; margin-bottom: 3rem;
+      opacity: 0; animation: fadeUp 0.8s 0.7s forwards;
+    }
+    .hero-actions {
+      display: flex; gap: 1.2rem; align-items: center;
+      opacity: 0; animation: fadeUp 0.8s 0.9s forwards;
+    }
+    .btn-primary {
+      font-family: var(--sans); font-size: 0.68rem;
+      letter-spacing: 0.25em; text-transform: uppercase;
+      padding: 1rem 2.4rem;
+      background: var(--gold); color: var(--noir);
+      border: none; cursor: none;
+      transition: background 0.3s, transform 0.3s;
+      text-decoration: none; display: inline-block;
+      font-weight: 400;
+    }
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+    .btn-ghost {
+      font-family: var(--sans); font-size: 0.68rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--cream); text-decoration: none;
+      opacity: 0.7; display: flex; align-items: center; gap: 0.6rem;
+      transition: opacity 0.3s, gap 0.3s;
+    }
+    .btn-ghost:hover { opacity: 1; gap: 1rem; }
+    .btn-ghost::after { content: '→'; }
+    .hero-right {
+      position: relative; z-index: 2;
+      display: flex; align-items: center; justify-content: center;
+      padding: 6rem 2rem;
+      opacity: 0; animation: fadeIn 1.2s 0.4s forwards;
+    }
+    .hero-bottle {
+      width: min(320px, 85%);
+      position: relative;
+    }
+    .hero-bottle-img {
+      width: 100%;
+      filter: drop-shadow(0 40px 80px rgba(201,168,76,0.2)) drop-shadow(0 0 40px rgba(201,168,76,0.08));
+      animation: float 6s ease-in-out infinite;
+    }
+    .hero-glow {
+      position: absolute; bottom: -20%;
+      left: 50%; transform: translateX(-50%);
+      width: 60%; height: 40%;
+      background: radial-gradient(ellipse, rgba(201,168,76,0.18) 0%, transparent 70%);
+      filter: blur(30px);
+    }
+    .hero-badge {
+      position: absolute; top: 15%; right: -8%;
+      width: 90px; height: 90px;
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(10,8,6,0.6);
+      backdrop-filter: blur(10px);
+      animation: spin 20s linear infinite;
+    }
+    .hero-badge-text {
+      font-size: 0.5rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--gold);
+      text-align: center; line-height: 1.5;
+    }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } from { opacity: 0; transform: translateY(30px); } }
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    .hero-scroll {
+      position: absolute; bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+      opacity: 0; animation: fadeIn 1s 1.5s forwards;
+      z-index: 2;
+    }
+    .hero-scroll span {
+      font-size: 0.55rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--muted);
+    }
+    .scroll-line {
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse { 0%,100% { opacity: 0.4; transform: scaleY(1); } 50% { opacity: 1; transform: scaleY(1.2); } }
+
+    /* ── Section base ── */
+    section { padding: 7rem 4rem; }
+    .section-label {
+      font-size: 0.6rem; letter-spacing: 0.4em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.8rem;
+    }
+    .section-label::before { content: ''; width: 30px; height: 1px; background: var(--gold); }
+    .section-title {
+      font-family: var(--serif); font-size: clamp(2.2rem, 4vw, 3.8rem);
+      font-weight: 300; line-height: 1.1; letter-spacing: 0.02em;
+      color: var(--warm-white);
+    }
+    .section-title em { font-style: italic; color: var(--gold-light); }
+
+    /* ── Marquee ── */
+    .marquee-strip {
+      background: var(--gold);
+      padding: 0.9rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .marquee-inner {
+      display: inline-block;
+      animation: marquee 25s linear infinite;
+    }
+    .marquee-inner span {
+      font-family: var(--serif); font-style: italic;
+      font-size: 0.85rem; font-weight: 300;
+      letter-spacing: 0.12em; color: var(--noir);
+      margin: 0 2rem;
+    }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* ── Featured ── */
+    .featured { background: var(--charcoal); }
+    .featured-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 5rem; align-items: center;
+      margin-top: 4rem;
+    }
+    .featured-visual { position: relative; }
+    .featured-bottle {
+      width: 100%;
+      border-radius: 2px;
+      filter: drop-shadow(0 30px 60px rgba(0,0,0,0.5));
+    }
+    .featured-accent {
+      position: absolute; top: -3%; left: -3%;
+      width: 60%; height: 60%;
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+    .featured-number {
+      position: absolute; bottom: -1.5rem; right: -1.5rem;
+      font-family: var(--serif); font-size: 8rem;
+      font-weight: 300; line-height: 1;
+      color: rgba(201,168,76,0.07);
+      pointer-events: none;
+    }
+    .featured-info { display: flex; flex-direction: column; gap: 2rem; }
+    .featured-info .section-label { margin-bottom: 0; }
+    .featured-name {
+      font-family: var(--serif); font-size: clamp(2rem, 3.5vw, 3.2rem);
+      font-weight: 300; color: var(--warm-white); letter-spacing: 0.03em; line-height: 1.1;
+    }
+    .featured-name em { font-style: italic; color: var(--gold-light); }
+    .featured-desc {
+      font-size: 0.82rem; line-height: 1.9; color: var(--muted);
+      max-width: 420px; letter-spacing: 0.04em;
+    }
+    .notes-list {
+      display: flex; flex-direction: column; gap: 0.6rem;
+    }
+    .note-item {
+      display: flex; align-items: center; gap: 1.2rem;
+      font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--cream);
+    }
+    .note-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%; background: var(--gold); flex-shrink: 0;
+    }
+    .featured-price {
+      font-family: var(--serif); font-size: 2rem;
+      color: var(--gold); letter-spacing: 0.06em;
+    }
+    .featured-price small { font-size: 0.8rem; color: var(--muted); margin-left: 0.4rem; }
+
+    /* ── Products ── */
+    .products { position: relative; }
+    .products-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 4rem;
+    }
+    .filter-tabs {
+      display: flex; gap: 0.6rem;
+    }
+    .filter-tab {
+      font-family: var(--sans); font-size: 0.62rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.5rem 1.2rem;
+      border: 1px solid rgba(201,168,76,0.2);
+      background: transparent; color: var(--muted);
+      cursor: none; transition: 0.3s;
+    }
+    .filter-tab.active, .filter-tab:hover {
+      border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.05);
+    }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .product-card {
+      background: var(--charcoal);
+      position: relative; overflow: hidden;
+      transition: transform 0.4s;
+      cursor: none;
+    }
+    .product-card:hover { transform: translateY(-6px); }
+    .product-card-img {
+      width: 100%; aspect-ratio: 3/4;
+      overflow: hidden; position: relative;
+      background: #161310;
+    }
+    .product-card-img img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.6s, filter 0.6s;
+      filter: brightness(0.9) saturate(0.8);
+    }
+    .product-card:hover .product-card-img img {
+      transform: scale(1.05); filter: brightness(1) saturate(1);
+    }
+    .product-card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,8,6,0.9) 0%, transparent 50%);
+      display: flex; align-items: flex-end;
+      padding: 1.5rem;
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .product-card:hover .product-card-overlay { opacity: 1; }
+    .overlay-btn {
+      font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.7rem 1.4rem;
+      background: var(--gold); color: var(--noir);
+      border: none; cursor: none; font-family: var(--sans);
+      font-weight: 400; width: 100%;
+      transform: translateY(10px);
+      transition: transform 0.3s;
+    }
+    .product-card:hover .overlay-btn { transform: translateY(0); }
+    .product-badge {
+      position: absolute; top: 1rem; left: 1rem;
+      font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.3rem 0.7rem;
+      background: var(--gold); color: var(--noir); font-weight: 400;
+    }
+    .product-card-body { padding: 1.2rem 1.4rem 1.6rem; }
+    .product-family {
+      font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 0.4rem;
+    }
+    .product-name {
+      font-family: var(--serif); font-size: 1.15rem;
+      font-weight: 300; color: var(--warm-white); margin-bottom: 0.3rem;
+    }
+    .product-vol {
+      font-size: 0.65rem; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 0.8rem;
+    }
+    .product-footer { display: flex; justify-content: space-between; align-items: center; }
+    .product-price {
+      font-family: var(--serif); font-size: 1.2rem; color: var(--gold);
+    }
+    .product-stars { display: flex; gap: 2px; }
+    .star { color: var(--gold); font-size: 0.65rem; }
+    .star.half { opacity: 0.5; }
+
+    /* ── Ambience ── */
+    .ambience {
+      background: linear-gradient(135deg, #0d0b08 0%, #1a160f 50%, #0a0806 100%);
+      display: grid; grid-template-columns: 1fr 1fr;
+      padding: 0; min-height: 70vh;
+    }
+    .ambience-visual {
+      position: relative; overflow: hidden; min-height: 500px;
+    }
+    .ambience-visual img {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: brightness(0.5) sepia(0.3);
+    }
+    .ambience-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to right, transparent 60%, #0d0b08 100%);
+    }
+    .ambience-content {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 5rem 4rem 5rem 3rem; gap: 2rem;
+    }
+    .ambience-quote {
+      font-family: var(--serif); font-size: clamp(1.6rem, 2.5vw, 2.4rem);
+      font-weight: 300; line-height: 1.4;
+      color: var(--warm-white); font-style: italic;
+    }
+    .ambience-quote em { color: var(--gold-light); font-style: normal; }
+    .ambience-attr {
+      font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--gold); display: flex; align-items: center; gap: 0.8rem;
+    }
+    .ambience-attr::before { content: '—'; }
+    .ambience-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem;
+      border-top: 1px solid rgba(201,168,76,0.15); padding-top: 2rem;
+    }
+    .stat-num {
+      font-family: var(--serif); font-size: 2.8rem;
+      color: var(--gold); line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted); margin-top: 0.3rem;
+    }
+
+    /* ── Collections ── */
+    .collections { background: var(--charcoal); }
+    .collections-title-row {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 3.5rem;
+    }
+    .collections-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 1.2rem;
+    }
+    .collection-card {
+      position: relative; overflow: hidden;
+      cursor: none;
+    }
+    .collection-card:first-child { grid-row: span 2; }
+    .collection-card-img {
+      width: 100%; height: 100%;
+      min-height: 220px; object-fit: cover;
+      filter: brightness(0.6) saturate(0.7);
+      transition: transform 0.6s, filter 0.6s;
+    }
+    .collection-card:first-child .collection-card-img { min-height: 480px; }
+    .collection-card:hover .collection-card-img {
+      transform: scale(1.06); filter: brightness(0.75) saturate(1);
+    }
+    .collection-info {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 1.5rem 1.8rem;
+      background: linear-gradient(to top, rgba(10,8,6,0.95) 0%, transparent 100%);
+    }
+    .collection-tag {
+      font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 0.4rem;
+    }
+    .collection-name {
+      font-family: var(--serif); font-size: 1.4rem;
+      font-weight: 300; color: var(--warm-white);
+    }
+    .collection-count {
+      font-size: 0.65rem; color: var(--muted); margin-top: 0.3rem;
+    }
+    .see-all-link {
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); text-decoration: none;
+      display: flex; align-items: center; gap: 0.5rem;
+      transition: gap 0.3s;
+    }
+    .see-all-link:hover { gap: 0.9rem; }
+    .see-all-link::after { content: '→'; }
+
+    /* ── Testimonials ── */
+    .testimonials { text-align: center; }
+    .testimonials .section-label { justify-content: center; }
+    .testimonials .section-label::before { display: none; }
+    .testimonials-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 2rem; margin-top: 4rem;
+    }
+    .testimonial-card {
+      background: var(--charcoal);
+      padding: 2.5rem 2rem;
+      border-top: 2px solid transparent;
+      transition: border-color 0.3s;
+      position: relative;
+    }
+    .testimonial-card:hover { border-top-color: var(--gold); }
+    .testimonial-stars { display: flex; gap: 3px; justify-content: center; margin-bottom: 1.5rem; }
+    .t-star { color: var(--gold); font-size: 0.75rem; }
+    .testimonial-text {
+      font-family: var(--serif); font-size: 1rem;
+      font-style: italic; font-weight: 300;
+      line-height: 1.7; color: var(--cream);
+      margin-bottom: 1.8rem;
+    }
+    .testimonial-author {
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold);
+    }
+    .testimonial-loc {
+      font-size: 0.62rem; color: var(--muted); margin-top: 0.2rem; letter-spacing: 0.05em;
+    }
+
+    /* ── Newsletter ── */
+    .newsletter {
+      background: var(--gold);
+      padding: 5rem 4rem;
+      text-align: center;
+    }
+    .newsletter-label {
+      font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase;
+      color: rgba(10,8,6,0.6); margin-bottom: 1rem;
+    }
+    .newsletter-title {
+      font-family: var(--serif); font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 300; line-height: 1.1; color: var(--noir);
+      margin-bottom: 0.8rem;
+    }
+    .newsletter-title em { font-style: italic; }
+    .newsletter-sub {
+      font-size: 0.8rem; color: rgba(10,8,6,0.65);
+      letter-spacing: 0.05em; margin-bottom: 2.5rem;
+    }
+    .newsletter-form {
+      display: flex; justify-content: center;
+      gap: 0; max-width: 480px; margin: 0 auto;
+    }
+    .newsletter-input {
+      flex: 1;
+      padding: 1rem 1.4rem;
+      background: rgba(10,8,6,0.1);
+      border: 1px solid rgba(10,8,6,0.2);
+      color: var(--noir); font-family: var(--sans); font-size: 0.8rem;
+      letter-spacing: 0.05em; outline: none;
+      border-right: none;
+    }
+    .newsletter-input::placeholder { color: rgba(10,8,6,0.45); }
+    .newsletter-btn {
+      padding: 1rem 2rem;
+      background: var(--noir); color: var(--gold);
+      border: none; cursor: none;
+      font-family: var(--sans); font-size: 0.65rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      font-weight: 400; transition: background 0.3s;
+    }
+    .newsletter-btn:hover { background: #2a2218; }
+
+    /* ── Footer ── */
+    footer {
+      background: #050403;
+      padding: 4rem 4rem 2rem;
+      border-top: 1px solid rgba(201,168,76,0.1);
+    }
+    .footer-top {
+      display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 3rem; margin-bottom: 3rem;
+    }
+    .footer-brand .nav-logo { display: block; margin-bottom: 1.2rem; font-size: 1.4rem; }
+    .footer-brand-desc {
+      font-size: 0.75rem; line-height: 1.8; color: var(--muted); max-width: 260px;
+    }
+    .footer-socials { display: flex; gap: 1rem; margin-top: 1.5rem; }
+    .social-link {
+      width: 34px; height: 34px;
+      border: 1px solid rgba(201,168,76,0.2);
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none; color: var(--gold);
+      font-size: 0.75rem; transition: background 0.3s, border-color 0.3s;
+    }
+    .social-link:hover { background: rgba(201,168,76,0.1); border-color: var(--gold); }
+    .footer-col-title {
+      font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.5rem;
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+    .footer-links a {
+      font-size: 0.75rem; color: var(--muted); text-decoration: none;
+      letter-spacing: 0.05em; transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--cream); }
+    .footer-bottom {
+      border-top: 1px solid rgba(201,168,76,0.08);
+      padding-top: 1.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-copy {
+      font-size: 0.65rem; color: var(--muted); letter-spacing: 0.1em;
+    }
+    .footer-legal {
+      display: flex; gap: 1.5rem;
+    }
+    .footer-legal a {
+      font-size: 0.62rem; color: var(--muted); text-decoration: none; letter-spacing: 0.1em;
+      transition: color 0.3s;
+    }
+    .footer-legal a:hover { color: var(--gold); }
+
+    /* ── Cart sidebar ── */
+    .cart-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6); z-index: 800;
+      opacity: 0; pointer-events: none; transition: opacity 0.4s;
+      backdrop-filter: blur(4px);
+    }
+    .cart-overlay.open { opacity: 1; pointer-events: all; }
+    .cart-sidebar {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: min(420px, 100vw);
+      background: var(--charcoal);
+      z-index: 801;
+      transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.25,0,0,1);
+      display: flex; flex-direction: column;
+    }
+    .cart-sidebar.open { transform: translateX(0); }
+    .cart-header {
+      padding: 2rem 2rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+    }
+    .cart-title {
+      font-family: var(--serif); font-size: 1.4rem; font-weight: 300; color: var(--warm-white);
+    }
+    .cart-close {
+      background: none; border: none; cursor: none;
+      color: var(--muted); font-size: 1.4rem; line-height: 1;
+      transition: color 0.3s;
+    }
+    .cart-close:hover { color: var(--gold); }
+    .cart-items { flex: 1; overflow-y: auto; padding: 1.5rem 2rem; }
+    .cart-item {
+      display: grid; grid-template-columns: 70px 1fr auto;
+      gap: 1rem; align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .cart-item-img {
+      width: 70px; height: 90px; object-fit: cover; background: #1a1714;
+    }
+    .cart-item-name {
+      font-family: var(--serif); font-size: 1rem; font-weight: 300; color: var(--warm-white);
+    }
+    .cart-item-vol { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.1em; margin-top: 0.2rem; }
+    .cart-item-price { font-family: var(--serif); font-size: 1.1rem; color: var(--gold); }
+    .cart-empty {
+      text-align: center; padding: 4rem 0;
+      font-family: var(--serif); font-style: italic;
+      font-size: 1.1rem; color: var(--muted);
+    }
+    .cart-footer {
+      padding: 1.5rem 2rem 2rem;
+      border-top: 1px solid rgba(201,168,76,0.1);
+    }
+    .cart-total {
+      display: flex; justify-content: space-between;
+      font-family: var(--serif); font-size: 1.2rem;
+      color: var(--warm-white); margin-bottom: 1.5rem;
+    }
+    .cart-total span:last-child { color: var(--gold); }
+    .cart-checkout {
+      width: 100%; padding: 1rem;
+      background: var(--gold); color: var(--noir);
+      border: none; cursor: none;
+      font-family: var(--sans); font-size: 0.68rem;
+      letter-spacing: 0.25em; text-transform: uppercase; font-weight: 400;
+      transition: background 0.3s;
+    }
+    .cart-checkout:hover { background: var(--gold-light); }
+
+    /* Cart count badge */
+    .cart-btn {
+      position: relative; background: none; border: none;
+      cursor: none; color: var(--cream); font-family: var(--sans);
+      font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+      display: flex; align-items: center; gap: 0.5rem;
+      transition: color 0.3s;
+    }
+    .cart-btn:hover { color: var(--gold); }
+    .cart-count {
+      background: var(--gold); color: var(--noir);
+      border-radius: 50%; width: 18px; height: 18px;
+      font-size: 0.6rem; display: flex; align-items: center; justify-content: center;
+      font-weight: 400;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--charcoal);
+      border: 1px solid rgba(201,168,76,0.3);
+      padding: 0.9rem 2rem;
+      font-size: 0.72rem; letter-spacing: 0.1em;
+      color: var(--cream); z-index: 900;
+      transition: transform 0.4s cubic-bezier(0.25,0,0,1);
+      white-space: nowrap;
+      display: flex; align-items: center; gap: 0.8rem;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast-gold { color: var(--gold); }
+
+    /* ── Reveal animations ── */
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.8s, transform 0.8s;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* ── Responsive ── */
+    @media (max-width: 1024px) {
+      nav { padding: 1.5rem 2rem; }
+      nav.scrolled { padding: 1rem 2rem; }
+      section { padding: 5rem 2rem; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-left { padding: 8rem 2rem 3rem; }
+      .hero-right { display: none; }
+      .featured-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .featured-visual { max-width: 300px; margin: 0 auto; }
+      .ambience { grid-template-columns: 1fr; }
+      .ambience-visual { min-height: 300px; }
+      .ambience-content { padding: 3rem 2rem; }
+      .ambience-overlay { background: linear-gradient(to bottom, transparent 50%, #0d0b08 100%); }
+      .collections-grid { grid-template-columns: 1fr 1fr; }
+      .collection-card:first-child { grid-column: span 2; }
+      .testimonials-grid { grid-template-columns: 1fr; max-width: 500px; margin-left: auto; margin-right: auto; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 2rem; }
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 1.3rem 1.5rem; }
+      nav.scrolled { padding: 1rem 1.5rem; }
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      section { padding: 4rem 1.5rem; }
+      .newsletter { padding: 4rem 1.5rem; }
+      footer { padding: 3rem 1.5rem 1.5rem; }
+      .products-header { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+      .filter-tabs { flex-wrap: wrap; }
+      .newsletter-form { flex-direction: column; }
+      .newsletter-input { border-right: 1px solid rgba(10,8,6,0.2); }
+      .footer-top { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+      .collections-grid { grid-template-columns: 1fr; }
+      .collection-card:first-child { grid-column: span 1; }
+    }
+    @media (max-width: 480px) {
+      .products-grid { grid-template-columns: 1fr; }
+      .ambience-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-gold">✦</span>
+  <span id="toast-msg">Añadido al carrito</span>
+</div>
+
+<!-- Cart overlay -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <span class="cart-title">Tu Selección</span>
+    <button class="cart-close" onclick="toggleCart()">×</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">Tu carrito está vacío.</div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Total</span>
+      <span id="cartTotal">$0</span>
+    </div>
+    <button class="cart-checkout" onclick="showToast('Procesando tu pedido...')">Proceder al pago</button>
+  </div>
+</div>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#colecciones" onclick="closeMobile()">Colecciones</a>
+  <a href="#destacado" onclick="closeMobile()">Destacado</a>
+  <a href="#nosotros" onclick="closeMobile()">Nosotros</a>
+  <a href="#contacto" onclick="closeMobile()">Contacto</a>
+  <a href="#" onclick="closeMobile(); toggleCart()">Carrito</a>
+</div>
+
+<!-- Navbar -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Perfumes <span>CD</span></a>
+  <ul class="nav-links">
+    <li><a href="#colecciones">Colecciones</a></li>
+    <li><a href="#destacado">Destacado</a></li>
+    <li><a href="#nosotros">Nosotros</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:1.5rem;">
+    <button class="cart-btn" onclick="toggleCart()">
+      <span>Carrito</span>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <a href="#" class="nav-cta">Explorar</a>
+    <button class="hamburger" id="hamburger" onclick="toggleMobile()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="inicio">
+  <div class="hero-bg"></div>
+  <div class="hero-left">
+    <div class="hero-eyebrow">Nueva Colección 2025</div>
+    <h1 class="hero-title">
+      El arte de la<br><em>fragancia</em><br>sublime
+    </h1>
+    <p class="hero-sub">
+      Cada perfume es una historia escrita en notas olfativas.
+      Descubre fragancias únicas que definen quién eres
+      antes de que digas una sola palabra.
+    </p>
+    <div class="hero-actions">
+      <a href="#colecciones" class="btn-primary">Explorar Colección</a>
+      <a href="#destacado" class="btn-ghost">Ver destacacado</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-bottle">
+      <svg class="hero-bottle-img" viewBox="0 0 280 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bottleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#1a160e"/>
+            <stop offset="40%" style="stop-color:#2d2618"/>
+            <stop offset="100%" style="stop-color:#0f0d09"/>
+          </linearGradient>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#8a6c2a"/>
+            <stop offset="50%" style="stop-color:#c9a84c"/>
+            <stop offset="100%" style="stop-color:#8a6c2a"/>
+          </linearGradient>
+          <linearGradient id="glassShine" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:rgba(255,255,255,0)"/>
+            <stop offset="25%" style="stop-color:rgba(255,255,255,0.08)"/>
+            <stop offset="50%" style="stop-color:rgba(255,255,255,0.02)"/>
+            <stop offset="100%" style="stop-color:rgba(255,255,255,0)"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Cap -->
+        <rect x="100" y="30" width="80" height="12" rx="2" fill="url(#goldGrad)"/>
+        <rect x="108" y="18" width="64" height="14" rx="6" fill="url(#goldGrad)"/>
+        <rect x="118" y="8" width="44" height="12" rx="3" fill="url(#goldGrad)"/>
+        <!-- Neck -->
+        <rect x="115" y="42" width="50" height="50" rx="3" fill="url(#bottleGrad)"/>
+        <rect x="115" y="42" width="50" height="50" rx="3" fill="url(#glassShine)"/>
+        <!-- Gold ring -->
+        <rect x="110" y="88" width="60" height="6" rx="1" fill="url(#goldGrad)"/>
+        <!-- Body -->
+        <path d="M 70 100 L 210 100 L 220 380 Q 220 400 200 400 L 80 400 Q 60 400 60 380 Z" fill="url(#bottleGrad)"/>
+        <path d="M 70 100 L 210 100 L 220 380 Q 220 400 200 400 L 80 400 Q 60 400 60 380 Z" fill="url(#glassShine)"/>
+        <!-- Liquid -->
+        <clipPath id="bottleClip">
+          <path d="M 70 100 L 210 100 L 220 380 Q 220 400 200 400 L 80 400 Q 60 400 60 380 Z"/>
+        </clipPath>
+        <g clip-path="url(#bottleClip)">
+          <rect x="60" y="200" width="170" height="210" fill="rgba(180,140,60,0.15)"/>
+          <ellipse cx="140" cy="200" rx="85" ry="10" fill="rgba(201,168,76,0.1)"/>
+        </g>
+        <!-- Label area -->
+        <rect x="80" y="160" width="120" height="140" rx="2" fill="rgba(201,168,76,0.06)" stroke="rgba(201,168,76,0.25)" stroke-width="1"/>
+        <!-- Label text elements -->
+        <text x="140" y="195" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-style="italic" fill="rgba(201,168,76,0.8)">Perfumes</text>
+        <text x="140" y="215" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="300" fill="rgba(201,168,76,0.9)">CD</text>
+        <line x1="98" y1="228" x2="182" y2="228" stroke="rgba(201,168,76,0.3)" stroke-width="0.8"/>
+        <text x="140" y="248" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="rgba(201,168,76,0.55)" letter-spacing="3">HAUTE</text>
+        <text x="140" y="262" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="rgba(201,168,76,0.55)" letter-spacing="3">FRAGRANCE</text>
+        <!-- Shine -->
+        <path d="M 72 110 Q 90 120 86 200 Q 84 280 88 360" stroke="rgba(255,255,255,0.07)" stroke-width="8" fill="none"/>
+        <!-- Bottom reflect -->
+        <ellipse cx="140" cy="395" rx="75" ry="6" fill="rgba(201,168,76,0.06)"/>
+        <!-- Gold lines decoration -->
+        <rect x="60" y="94" width="160" height="1.5" fill="rgba(201,168,76,0.15)"/>
+      </svg>
+      <div class="hero-glow"></div>
+      <div class="hero-badge">
+        <div class="hero-badge-text">Edición<br>Limitada</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Descubrir</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <span>Amaderado</span><span>✦</span>
+    <span>Floral Oriental</span><span>✦</span>
+    <span>Cítrico Fresco</span><span>✦</span>
+    <span>Ambarino</span><span>✦</span>
+    <span>Marino</span><span>✦</span>
+    <span>Almizcle</span><span>✦</span>
+    <span>Especiado</span><span>✦</span>
+    <span>Gourmand</span><span>✦</span>
+    <span>Amaderado</span><span>✦</span>
+    <span>Floral Oriental</span><span>✦</span>
+    <span>Cítrico Fresco</span><span>✦</span>
+    <span>Ambarino</span><span>✦</span>
+    <span>Marino</span><span>✦</span>
+    <span>Almizcle</span><span>✦</span>
+    <span>Especiado</span><span>✦</span>
+    <span>Gourmand</span><span>✦</span>
+  </div>
+</div>
+
+<!-- Featured -->
+<section class="featured" id="destacado">
+  <div class="featured-grid">
+    <div class="featured-visual reveal">
+      <svg class="featured-bottle" viewBox="0 0 300 460" xmlns="http://www.w3.org/2000/svg" style="width:100%;">
+        <defs>
+          <linearGradient id="fBottleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#0f1218"/>
+            <stop offset="50%" style="stop-color:#1a1e28"/>
+            <stop offset="100%" style="stop-color:#090c12"/>
+          </linearGradient>
+          <linearGradient id="fGoldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#8a6c2a"/>
+            <stop offset="50%" style="stop-color:#e2c97e"/>
+            <stop offset="100%" style="stop-color:#8a6c2a"/>
+          </linearGradient>
+        </defs>
+        <!-- Wide cap -->
+        <rect x="80" y="28" width="140" height="14" rx="3" fill="url(#fGoldGrad)"/>
+        <rect x="95" y="14" width="110" height="16" rx="8" fill="url(#fGoldGrad)"/>
+        <rect x="108" y="4" width="84" height="12" rx="4" fill="url(#fGoldGrad)"/>
+        <!-- Neck wide -->
+        <rect x="105" y="42" width="90" height="55" rx="4" fill="url(#fBottleGrad)"/>
+        <rect x="75" y="93" width="150" height="8" rx="2" fill="url(#fGoldGrad)"/>
+        <!-- Wide body -->
+        <path d="M 55 105 L 245 105 L 255 420 Q 255 445 225 445 L 75 445 Q 45 445 45 420 Z" fill="url(#fBottleGrad)"/>
+        <!-- Liquid -->
+        <clipPath id="fClip">
+          <path d="M 55 105 L 245 105 L 255 420 Q 255 445 225 445 L 75 445 Q 45 445 45 420 Z"/>
+        </clipPath>
+        <g clip-path="url(#fClip)">
+          <rect x="45" y="220" width="220" height="240" fill="rgba(30,50,80,0.3)"/>
+          <rect x="45" y="220" width="220" height="15" fill="rgba(100,160,220,0.15)"/>
+        </g>
+        <!-- Label -->
+        <rect x="70" y="140" width="160" height="180" rx="2" fill="rgba(255,255,255,0.03)" stroke="rgba(226,201,126,0.35)" stroke-width="1"/>
+        <text x="150" y="172" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-style="italic" fill="rgba(226,201,126,0.7)">Perfumes</text>
+        <text x="150" y="198" text-anchor="middle" font-family="Georgia,serif" font-size="28" font-weight="300" fill="rgba(226,201,126,0.95)">CD</text>
+        <line x1="90" y1="210" x2="210" y2="210" stroke="rgba(226,201,126,0.3)" stroke-width="0.8"/>
+        <text x="150" y="233" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-style="italic" fill="rgba(226,201,126,0.85)">Noir Élégant</text>
+        <line x1="90" y1="245" x2="210" y2="245" stroke="rgba(226,201,126,0.3)" stroke-width="0.8"/>
+        <text x="150" y="265" text-anchor="middle" font-family="Georgia,serif" font-size="8" fill="rgba(226,201,126,0.5)" letter-spacing="3">EAU DE PARFUM</text>
+        <text x="150" y="300" text-anchor="middle" font-family="Georgia,serif" font-size="8" fill="rgba(226,201,126,0.4)" letter-spacing="2">100 ml</text>
+        <!-- Shine -->
+        <path d="M 58 116 Q 78 130 74 230 Q 70 320 76 400" stroke="rgba(255,255,255,0.06)" stroke-width="12" fill="none"/>
+        <ellipse cx="150" cy="440" rx="100" ry="7" fill="rgba(226,201,126,0.08)"/>
+      </svg>
+      <div class="featured-accent"></div>
+      <div class="featured-number">01</div>
+    </div>
+    <div class="featured-info">
+      <div class="section-label reveal">Fragancia Estrella</div>
+      <h2 class="featured-name reveal reveal-delay-1">
+        Noir <em>Élégant</em><br>Eau de Parfum
+      </h2>
+      <p class="featured-desc reveal reveal-delay-2">
+        Una composición oscura y seductora que evoca noches en ciudades europeas.
+        Abre con bergamota italiana y cardamomo negro, revelando un corazón
+        de oud árabe y rosa de Taif, antes de descansar sobre sándalo cremoso y vainilla tahitiana.
+      </p>
+      <div class="notes-list reveal reveal-delay-2">
+        <div class="note-item"><div class="note-dot"></div>Salida — Bergamota, Cardamomo Negro</div>
+        <div class="note-item"><div class="note-dot"></div>Corazón — Oud Árabe, Rosa de Taif</div>
+        <div class="note-item"><div class="note-dot"></div>Fondo — Sándalo, Vainilla Tahitiana</div>
+      </div>
+      <div class="featured-price reveal reveal-delay-3">
+        $189.000 <small>COP · 100ml</small>
+      </div>
+      <div class="hero-actions reveal reveal-delay-3">
+        <button class="btn-primary" onclick="addToCart('Noir Élégant', 189000)">Añadir al Carrito</button>
+        <a href="#" class="btn-ghost">Ver detalles</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Products -->
+<section class="products" id="colecciones">
+  <div class="products-header">
+    <div>
+      <div class="section-label reveal">Catálogo</div>
+      <h2 class="section-title reveal reveal-delay-1">Nuestras <em>fragancias</em></h2>
+    </div>
+    <div class="filter-tabs reveal">
+      <button class="filter-tab active" onclick="filterProducts('todos', this)">Todos</button>
+      <button class="filter-tab" onclick="filterProducts('hombre', this)">Hombre</button>
+      <button class="filter-tab" onclick="filterProducts('mujer', this)">Mujer</button>
+      <button class="filter-tab" onclick="filterProducts('unisex', this)">Unisex</button>
+    </div>
+  </div>
+  <div class="products-grid" id="productsGrid">
+    <!-- Products injected by JS -->
+  </div>
+</section>
+
+<!-- Ambience -->
+<div class="ambience" id="nosotros">
+  <div class="ambience-visual">
+    <svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;position:absolute;inset:0;">
+      <defs>
+        <radialGradient id="amb1" cx="50%" cy="40%">
+          <stop offset="0%" stop-color="#2d1f0a" stop-opacity="1"/>
+          <stop offset="60%" stop-color="#0d0a06" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#050403" stop-opacity="1"/>
+        </radialGradient>
+      </defs>
+      <rect width="600" height="600" fill="url(#amb1)"/>
+      <ellipse cx="300" cy="240" rx="180" ry="200" fill="rgba(201,168,76,0.04)"/>
+      <ellipse cx="300" cy="240" rx="100" ry="120" fill="rgba(201,168,76,0.06)"/>
+      <!-- Decorative bottle silhouette -->
+      <g opacity="0.12" transform="translate(200, 80)">
+        <rect x="75" y="20" width="50" height="35" rx="3" fill="#c9a84c"/>
+        <rect x="55" y="55" width="90" height="6" rx="1" fill="#c9a84c"/>
+        <path d="M 30 65 L 170 65 L 175 280 Q 175 295 160 295 L 40 295 Q 25 295 25 280 Z" fill="#c9a84c"/>
+      </g>
+      <!-- Constellation dots -->
+      <g fill="rgba(201,168,76,0.25)">
+        <circle cx="80" cy="80" r="1.5"/><circle cx="150" cy="55" r="1"/><circle cx="200" cy="90" r="2"/>
+        <circle cx="120" cy="140" r="1.5"/><circle cx="480" cy="100" r="1"/><circle cx="520" cy="160" r="2"/>
+        <circle cx="450" cy="200" r="1.5"/><circle cx="80" cy="450" r="1"/><circle cx="530" cy="480" r="2"/>
+        <circle cx="100" cy="520" r="1.5"/><circle cx="400" cy="50" r="1"/>
+      </g>
+    </svg>
+    <div class="ambience-overlay"></div>
+  </div>
+  <div class="ambience-content">
+    <div class="section-label reveal">Nuestra filosofía</div>
+    <blockquote class="ambience-quote reveal reveal-delay-1">
+      "Un perfume no es solo una fragancia.<br>
+      Es una <em>memoria</em> que aún no has vivido."
+    </blockquote>
+    <div class="ambience-attr reveal reveal-delay-2">Maison Perfumes CD, 2012</div>
+    <p style="font-size:0.8rem;line-height:1.9;color:var(--muted);max-width:400px;" class="reveal reveal-delay-2">
+      Creamos fragancias que trascienden el tiempo. Cada botella es el resultado de años de maestría artesanal, ingredientes seleccionados de los cuatro rincones del mundo y una pasión genuina por el arte olfativo.
+    </p>
+    <div class="ambience-stats reveal reveal-delay-3">
+      <div>
+        <div class="stat-num">12+</div>
+        <div class="stat-label">Años de experiencia</div>
+      </div>
+      <div>
+        <div class="stat-num">48</div>
+        <div class="stat-label">Fragancias únicas</div>
+      </div>
+      <div>
+        <div class="stat-num">8K+</div>
+        <div class="stat-label">Clientes satisfechos</div>
+      </div>
+      <div>
+        <div class="stat-num">15</div>
+        <div class="stat-label">Premios nacionales</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Collections -->
+<section class="collections">
+  <div class="collections-title-row">
+    <div>
+      <div class="section-label reveal">Explorar</div>
+      <h2 class="section-title reveal reveal-delay-1">Colecciones <em>exclusivas</em></h2>
+    </div>
+    <a href="#" class="see-all-link reveal">Ver todas</a>
+  </div>
+  <div class="collections-grid">
+    <div class="collection-card reveal">
+      <svg viewBox="0 0 400 550" xmlns="http://www.w3.org/2000/svg" class="collection-card-img">
+        <defs>
+          <linearGradient id="c1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1a0d1a"/><stop offset="100%" stop-color="#0d0810"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="550" fill="url(#c1)"/>
+        <ellipse cx="200" cy="220" rx="120" ry="140" fill="rgba(180,80,180,0.08)"/>
+        <text x="200" y="280" text-anchor="middle" font-family="Georgia,serif" font-size="80" font-style="italic" fill="rgba(200,120,200,0.12)" font-weight="300">CD</text>
+      </svg>
+      <div class="collection-info">
+        <div class="collection-tag">Para ella</div>
+        <div class="collection-name">Floral Nocturno</div>
+        <div class="collection-count">12 fragancias</div>
+      </div>
+    </div>
+    <div class="collection-card reveal reveal-delay-1">
+      <svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" class="collection-card-img">
+        <defs>
+          <linearGradient id="c2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0d1520"/><stop offset="100%" stop-color="#060d18"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="280" fill="url(#c2)"/>
+        <ellipse cx="200" cy="140" rx="120" ry="80" fill="rgba(60,120,200,0.1)"/>
+        <text x="200" y="160" text-anchor="middle" font-family="Georgia,serif" font-size="60" font-style="italic" fill="rgba(80,150,220,0.15)" font-weight="300">CD</text>
+      </svg>
+      <div class="collection-info">
+        <div class="collection-tag">Para él</div>
+        <div class="collection-name">Agua Intensa</div>
+        <div class="collection-count">9 fragancias</div>
+      </div>
+    </div>
+    <div class="collection-card reveal reveal-delay-2">
+      <svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" class="collection-card-img">
+        <defs>
+          <linearGradient id="c3" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1a1208"/><stop offset="100%" stop-color="#100b04"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="280" fill="url(#c3)"/>
+        <ellipse cx="200" cy="140" rx="100" ry="80" fill="rgba(200,160,60,0.1)"/>
+        <text x="200" y="160" text-anchor="middle" font-family="Georgia,serif" font-size="60" font-style="italic" fill="rgba(201,168,76,0.15)" font-weight="300">CD</text>
+      </svg>
+      <div class="collection-info">
+        <div class="collection-tag">Unisex</div>
+        <div class="collection-name">Oud Dorado</div>
+        <div class="collection-count">7 fragancias</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="testimonials">
+  <div class="section-label reveal">Testimonios</div>
+  <h2 class="section-title reveal reveal-delay-1">Lo que dicen<br>nuestros <em>clientes</em></h2>
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal">
+      <div class="testimonial-stars">
+        <span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span>
+      </div>
+      <p class="testimonial-text">"Noir Élégant cambió completamente mi relación con los perfumes. Es profundo, íntimo y absolutamente memorable. Recibo preguntas de él donde quiera que voy."</p>
+      <div class="testimonial-author">Santiago M.</div>
+      <div class="testimonial-loc">Bogotá, Colombia</div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-1">
+      <div class="testimonial-stars">
+        <span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span>
+      </div>
+      <p class="testimonial-text">"La calidad del packaging y la fragancia justifican completamente el precio. Perfumes CD es la mejor inversión olfativa que he hecho. Fiel clienta desde 2021."</p>
+      <div class="testimonial-author">Valentina R.</div>
+      <div class="testimonial-loc">Medellín, Colombia</div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-2">
+      <div class="testimonial-stars">
+        <span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span>
+      </div>
+      <p class="testimonial-text">"Oud Dorado es simplemente maravilloso. La proyección dura todo el día y la evolución de las notas es increíble. Nunca pensé encontrar algo así en Colombia."</p>
+      <div class="testimonial-author">Camilo P.</div>
+      <div class="testimonial-loc">Cali, Colombia</div>
+    </div>
+  </div>
+</section>
+
+<!-- Newsletter -->
+<div class="newsletter" id="contacto">
+  <div class="newsletter-label">Exclusividad</div>
+  <h2 class="newsletter-title">Recibe las últimas<br><em>novedades</em> primero</h2>
+  <p class="newsletter-sub">Únete a nuestra comunidad y accede a lanzamientos exclusivos, descuentos y el mundo de Perfumes CD.</p>
+  <div class="newsletter-form">
+    <input class="newsletter-input" type="email" placeholder="tu@correo.com" id="emailInput" />
+    <button class="newsletter-btn" onclick="subscribeNewsletter()">Suscribirse</button>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">Perfumes <span>CD</span></a>
+      <p class="footer-brand-desc">
+        Maison de fragancias artesanales con sede en Colombia. Creamos perfumes únicos que conectan las emociones más profundas con los sentidos.
+      </p>
+      <div class="footer-socials">
+        <a href="#" class="social-link">in</a>
+        <a href="#" class="social-link">ig</a>
+        <a href="#" class="social-link">fb</a>
+        <a href="#" class="social-link">tw</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Colecciones</div>
+      <ul class="footer-links">
+        <li><a href="#">Floral Nocturno</a></li>
+        <li><a href="#">Agua Intensa</a></li>
+        <li><a href="#">Oud Dorado</a></li>
+        <li><a href="#">Edición Limitada</a></li>
+        <li><a href="#">Gift Sets</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Servicios</div>
+      <ul class="footer-links">
+        <li><a href="#">Personalización</a></li>
+        <li><a href="#">Envíos</a></li>
+        <li><a href="#">Devoluciones</a></li>
+        <li><a href="#">Mayoristas</a></li>
+        <li><a href="#">Puntos de venta</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Contacto</div>
+      <ul class="footer-links">
+        <li><a href="#">info@perfumescd.co</a></li>
+        <li><a href="#">+57 (2) 820-0000</a></li>
+        <li><a href="#">Popayán, Colombia</a></li>
+        <li><a href="#">Lun–Vie 9am–6pm</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 Perfumes CD. Todos los derechos reservados.</span>
+    <div class="footer-legal">
+      <a href="#">Privacidad</a>
+      <a href="#">Términos</a>
+      <a href="#">Cookies</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── Cursor ──
+  const cursor = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursor-ring');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    cursorRing.style.left = e.clientX + 'px';
+    cursorRing.style.top = e.clientY + 'px';
+  });
+
+  // ── Navbar scroll ──
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // ── Reveal on scroll ──
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // ── Products data ──
+  const allProducts = [
+    { id:1, name:'Rose Absolue', family:'Floral Nocturno', category:'mujer', vol:'50ml', price:125000, badge:'Nuevo', stars:5 },
+    { id:2, name:'Oud Noir', family:'Oud Dorado', category:'unisex', vol:'100ml', price:210000, badge:null, stars:5 },
+    { id:3, name:'Acqua di Mare', family:'Agua Intensa', category:'hombre', vol:'75ml', price:145000, badge:'Top Seller', stars:5 },
+    { id:4, name:'Magnolia Blanc', family:'Floral Nocturno', category:'mujer', vol:'50ml', price:115000, badge:null, stars:4 },
+    { id:5, name:'Bois de Cèdre', family:'Agua Intensa', category:'hombre', vol:'100ml', price:175000, badge:null, stars:5 },
+    { id:6, name:'Or Ambré', family:'Oud Dorado', category:'unisex', vol:'50ml', price:155000, badge:'Exclusivo', stars:5 },
+  ];
+
+  function bottleColors(id) {
+    const palettes = [
+      ['#1a0d1a','rgba(200,80,200,0.12)'],['#0d1520','rgba(60,120,200,0.12)'],
+      ['#0d1a0d','rgba(60,180,100,0.12)'],['#1a1208','rgba(200,160,60,0.12)'],
+      ['#1a0a0a','rgba(220,80,80,0.12)'],['#0a0d1a','rgba(80,100,220,0.12)'],
+    ];
+    return palettes[(id-1) % palettes.length];
+  }
+
+  function renderBottle(id, name) {
+    const [bg, accent] = bottleColors(id);
+    return `<svg viewBox="0 0 180 260" xmlns="http://www.w3.org/2000/svg" style="width:55%;margin:0 auto;display:block;padding-top:20px;filter:drop-shadow(0 20px 40px rgba(0,0,0,0.5))">
+      <defs>
+        <linearGradient id="pg${id}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="#08060a"/>
+        </linearGradient>
+        <linearGradient id="gg${id}" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#7a5c1a"/><stop offset="50%" stop-color="#c9a84c"/><stop offset="100%" stop-color="#7a5c1a"/>
+        </linearGradient>
+      </defs>
+      <rect x="65" y="14" width="50" height="8" rx="2" fill="url(#gg${id})"/>
+      <rect x="72" y="8" width="36" height="8" rx="4" fill="url(#gg${id})"/>
+      <rect x="60" y="22" width="60" height="30" rx="2" fill="url(#pg${id})"/>
+      <rect x="52" y="50" width="76" height="5" rx="1" fill="url(#gg${id})"/>
+      <path d="M 30 58 L 150 58 L 156 242 Q 156 255 142 255 L 38 255 Q 24 255 24 242 Z" fill="url(#pg${id})"/>
+      <g clip-path="url(#clip${id})">
+        <rect x="24" y="160" width="135" height="100" fill="${accent}"/>
+      </g>
+      <clipPath id="clip${id}"><path d="M 30 58 L 150 58 L 156 242 Q 156 255 142 255 L 38 255 Q 24 255 24 242 Z"/></clipPath>
+      <rect x="44" y="85" width="92" height="105" rx="1" fill="rgba(255,255,255,0.02)" stroke="rgba(201,168,76,0.25)" stroke-width="0.8"/>
+      <text x="90" y="115" text-anchor="middle" font-family="Georgia,serif" font-size="7" font-style="italic" fill="rgba(201,168,76,0.7)">Perfumes CD</text>
+      <text x="90" y="155" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="rgba(201,168,76,0.55)" letter-spacing="1">EDP</text>
+      <path d="M 32 65 Q 44 72 42 140 Q 40 200 44 238" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="none"/>
+    </svg>`;
+  }
+
+  function renderStars(count) {
+    return Array.from({length:5}, (_,i) =>
+      `<span class="star${i >= count ? ' half' : ''}">★</span>`
+    ).join('');
+  }
+
+  function renderProducts(filter='todos') {
+    const grid = document.getElementById('productsGrid');
+    const products = filter === 'todos' ? allProducts : allProducts.filter(p => p.category === filter);
+    grid.innerHTML = products.map(p => `
+      <div class="product-card" data-cat="${p.category}">
+        <div class="product-card-img">
+          ${renderBottle(p.id, p.name)}
+          <div class="product-card-overlay">
+            <button class="overlay-btn" onclick="addToCart('${p.name}', ${p.price})">Añadir al carrito</button>
+          </div>
+          ${p.badge ? `<div class="product-badge">${p.badge}</div>` : ''}
+        </div>
+        <div class="product-card-body">
+          <div class="product-family">${p.family}</div>
+          <div class="product-name">${p.name}</div>
+          <div class="product-vol">${p.vol} · Eau de Parfum</div>
+          <div class="product-footer">
+            <div class="product-price">$${p.price.toLocaleString('es-CO')}</div>
+            <div class="product-stars">${renderStars(p.stars)}</div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    // Re-observe new cards
+    grid.querySelectorAll('.product-card').forEach((el, i) => {
+      el.style.opacity = '0'; el.style.transform = 'translateY(30px)';
+      el.style.transition = `opacity 0.5s ${i*0.07}s, transform 0.5s ${i*0.07}s`;
+      setTimeout(() => { el.style.opacity = '1'; el.style.transform = 'translateY(0)'; }, 50);
+    });
+  }
+
+  function filterProducts(cat, btn) {
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderProducts(cat);
+  }
+
+  // ── Cart ──
+  let cartItems = [];
+
+  function addToCart(name, price) {
+    const existing = cartItems.find(i => i.name === name);
+    if (existing) existing.qty += 1;
+    else cartItems.push({ name, price, qty: 1 });
+    updateCart();
+    showToast(`${name} añadido`);
+  }
+
+  function updateCart() {
+    const count = cartItems.reduce((s, i) => s + i.qty, 0);
+    document.getElementById('cartCount').textContent = count;
+    const total = cartItems.reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById('cartTotal').textContent = `$${total.toLocaleString('es-CO')}`;
+    const container = document.getElementById('cartItems');
+    if (cartItems.length === 0) {
+      container.innerHTML = '<div class="cart-empty">Tu carrito está vacío.</div>';
+    } else {
+      container.innerHTML = cartItems.map(item => `
+        <div class="cart-item">
+          <div style="background:#1a1714;display:flex;align-items:center;justify-content:center;height:90px;">
+            <svg viewBox="0 0 60 90" width="40" xmlns="http://www.w3.org/2000/svg">
+              <rect x="22" y="4" width="16" height="14" rx="2" fill="#c9a84c" opacity="0.8"/>
+              <rect x="18" y="18" width="24" height="3" rx="1" fill="#c9a84c" opacity="0.6"/>
+              <path d="M 10 22 L 50 22 L 52 82 Q 52 88 46 88 L 14 88 Q 8 88 8 82 Z" fill="#1a160e"/>
+              <rect x="14" y="34" width="32" height="35" rx="1" fill="none" stroke="rgba(201,168,76,0.3)" stroke-width="0.8"/>
+              <text x="30" y="57" text-anchor="middle" font-family="Georgia,serif" font-size="8" font-style="italic" fill="rgba(201,168,76,0.7)">CD</text>
+            </svg>
+          </div>
+          <div>
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-vol">Qty: ${item.qty}</div>
+          </div>
+          <div class="cart-item-price">$${(item.price*item.qty).toLocaleString('es-CO')}</div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function toggleCart() {
+    document.getElementById('cartOverlay').classList.toggle('open');
+    document.getElementById('cartSidebar').classList.toggle('open');
+  }
+
+  // ── Toast ──
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2800);
+  }
+
+  // ── Newsletter ──
+  function subscribeNewsletter() {
+    const input = document.getElementById('emailInput');
+    if (!input.value || !input.value.includes('@')) {
+      showToast('Por favor ingresa un correo válido');
+      return;
+    }
+    showToast('¡Suscripción exitosa! Bienvenido/a');
+    input.value = '';
+  }
+
+  // ── Mobile menu ──
+  function toggleMobile() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+  function closeMobile() {
+    document.getElementById('mobileMenu').classList.remove('open');
+  }
+
+  // ── Init ──
+  renderProducts();
+</script>
+</body>
+</html>
